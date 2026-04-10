@@ -6,6 +6,7 @@
     <meta name="description" content="Evangelical Presbyterian Church, Ghana - Ashiaman Zone Children Ministry">
     <title>Ashiaman Zone Children Ministry | EPCG</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -13,7 +14,8 @@
     <!-- Header Navigation -->
     <header class="header">
         <div class="logo-container">
-            <img src="assets/logo.png" alt="EPCG Ashiaman Zone Logo" class="logo">
+            <img src="assets/logo1.png" alt="EPCG Main Logo" class="church-logo">
+            <img src="assets/logo.png" alt="Children Ministry Logo" class="ministry-logo">
         </div>
         <button class="hamburger-menu" aria-label="Toggle menu" id="hamburger">
             <span class="bar"></span>
@@ -22,11 +24,12 @@
         </button>
         <nav class="nav-menu" id="nav-menu">
             <ul>
-                <li><a href="#home" class="nav-link">Home</a></li>
-                <li><a href="#resources" class="nav-link">Learning Resources</a></li>
-                <li><a href="#gallery" class="nav-link">Gallery</a></li>
-                <li><a href="#teachers" class="nav-link">Teachers Portal</a></li>
-                <li><a href="#history" class="nav-link">History</a></li>
+                <li><a href="index.html" class="nav-link"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="learning.html" class="nav-link"><i class="fas fa-book"></i> Learning Resources</a></li>
+                <li><a href="gallery.html" class="nav-link"><i class="fas fa-images"></i> Gallery</a></li>
+                <li><a href="teachers.html" class="nav-link"><i class="fas fa-chalkboard-teacher"></i> Teachers Portal</a></li>
+                <li><a href="history.html" class="nav-link"><i class="fas fa-landmark"></i> History</a></li>
+                <li><a href="executive.html" class="nav-link"><i class="fas fa-users-cog"></i> Executive</a></li>
             </ul>
         </nav>
     </header>
@@ -35,38 +38,85 @@
     <section id="home" class="hero">
         <div class="hero-overlay"></div>
         <div class="hero-content">
-            <img src="assets/logo.png" alt="Church Logo" class="hero-logo dissolve-in">
+            <div class="hero-logos dissolve-in">
+                <img src="assets/logo1.png" alt="EPCG Main Logo" class="hero-church-logo">
+                <img src="assets/logo.png" alt="Children Ministry Logo" class="hero-ministry-logo">
+            </div>
             <h1 class="slide-up">Welcome to Evangelical Presbytarian Church, Ghana - Ashiaman Zone Children Ministry</h1>
             <p class="slide-up delay-1">Nurturing the next generation in faith, wisdom and service. Our mission is to equip children and teachers to grow in Christ through engaging worship, discipleship, and community outreach.</p>
-            <a href="#resources" class="btn btn-primary slide-up delay-2">Explore More</a>
+            <a href="gallery.html" class="btn btn-primary slide-up delay-2">Explore Gallery</a>
         </div>
     </section>
 
-    <!-- Learning Resources -->
-    <section id="resources" class="section">
-        <div class="container">
-            <div class="section-badge">Education</div>
-            <h2 class="section-title">Learning Resources</h2>
-            <div class="resource-card">
-                <div class="resource-content">
-                    <h3>Curriculum & Study Materials</h3>
-                    <p>Access our comprehensive library of Bible teachings, engaging activities, and age-appropriate study materials designed specifically for the spiritual growth of our children.</p>
-                    <a href="#" class="btn btn-secondary">Access Resources</a>
-                </div>
-            </div>
-        </div>
-    </section>
+
 
     <!-- Gallery -->
     <section id="gallery" class="section bg-light">
         <div class="container">
-            <div class="section-badge">Memories</div>
+            <div class="section-badge"><i class="fas fa-heart"></i> Welcome</div>
             <h2 class="section-title">Gallery</h2>
             <div class="gallery-grid">
                 <div class="gallery-item"><img src="assets/images/gallery1.png" alt="Children worshiping" loading="lazy"></div>
                 <div class="gallery-item"><img src="assets/images/gallery2.png" alt="Sunday school class" loading="lazy"></div>
                 <div class="gallery-item"><img src="assets/images/gallery3.png" alt="Community outreach" loading="lazy"></div>
                 <div class="gallery-item"><img src="assets/images/gallery4.png" alt="Children choir" loading="lazy"></div>
+            </div>
+            <div style="text-align: center; margin-top: 2rem;">
+                <a href="gallery.html" class="btn btn-outline">View Full Gallery</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Executives Preview -->
+    <section id="executives" class="section">
+        <div class="container">
+            <div class="section-badge"><i class="fas fa-users-cog"></i> Executive Board</div>
+            <h2 class="section-title text-center" style="display:block;">Know Your Executives</h2>
+            
+            <div class="exec-level" style="margin-top: 3rem;">
+                <!-- President -->
+                <div class="exec-card level-3" style="border-bottom-color: var(--primary-red);">
+                    <div class="exec-header" style="background: linear-gradient(135deg, var(--primary-red) 0%, #b71c1c 100%);"></div>
+                    <div class="exec-body">
+                        <img src="assets/executives/president.jpg" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=President&background=D32F2F&color=fff&size=100';" alt="President" class="exec-image">
+                        <h3 class="exec-name">Name Placeholder</h3>
+                        <p class="exec-role" style="color: var(--primary-red);">President</p>
+                    </div>
+                </div>
+
+                <!-- Vice President -->
+                <div class="exec-card level-3" style="border-bottom-color: var(--primary-blue);">
+                    <div class="exec-header" style="background: linear-gradient(135deg, var(--primary-blue) 0%, var(--accent-blue) 100%);"></div>
+                    <div class="exec-body">
+                        <img src="assets/executives/vice_president.jpg" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=Vice+President&background=1565C0&color=fff&size=100';" alt="Vice President" class="exec-image">
+                        <h3 class="exec-name">Name Placeholder</h3>
+                        <p class="exec-role" style="color: var(--primary-blue);">Vice President</p>
+                    </div>
+                </div>
+
+                <!-- Secretary -->
+                <div class="exec-card level-3">
+                    <div class="exec-header"></div>
+                    <div class="exec-body">
+                        <img src="assets/executives/secretary.jpg" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=Secretary&background=e3f2fd&color=1565C0&size=100';" alt="Secretary" class="exec-image">
+                        <h3 class="exec-name">Name Placeholder</h3>
+                        <p class="exec-role">Secretary</p>
+                    </div>
+                </div>
+
+                <!-- Treasurer -->
+                <div class="exec-card level-3">
+                    <div class="exec-header"></div>
+                    <div class="exec-body">
+                        <img src="assets/executives/treasurer.jpg" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=Treasurer&background=e3f2fd&color=1565C0&size=100';" alt="Treasurer" class="exec-image">
+                        <h3 class="exec-name">Name Placeholder</h3>
+                        <p class="exec-role">Treasurer</p>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 3rem;">
+                <a href="executive.html" class="btn btn-secondary">View All Executives</a>
             </div>
         </div>
     </section>
@@ -78,51 +128,47 @@
             <h2 class="section-title">Teachers Portal</h2>
             <div class="teacher-portal-card">
                 <div class="portal-content">
-                    <h3>Empowering Our Educators</h3>
-                    <p>A dedicated space for Sunday school teachers to find lesson plans, training modules, and administrative tools to effectively guide the children.</p>
-                    <a href="#" class="btn btn-outline">Enter Portal</a>
+                    <h3>Join Our Teaching Team</h3>
+                    <p>Are you passionate about nurturing children in faith? Register as a Sunday school teacher and be part of our mission to raise godly seeds.</p>
+                    <a href="teachers.html" class="btn btn-outline">Register as Teacher</a>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- History -->
-    <section id="history" class="section bg-dark text-white">
-        <div class="container">
-            <div class="section-badge badge-light">Our Legacy</div>
-            <h2 class="section-title">History</h2>
-            <div class="history-content">
-                <p>The Evangelical Presbyterian Church, Ghana - Ashiaman Zone Children Ministry has a rich history of nurturing faith and raising godly seeds. For decades, we have been a pillar of spiritual upbringing in our community.</p>
-                <a href="#" class="btn btn-primary">Read Full History</a>
-            </div>
-        </div>
-    </section>
+
 
     <!-- Footer -->
     <footer class="footer">
         <div class="container">
             <div class="footer-content">
                 <div class="footer-brand">
-                    <img src="assets/logo.png" alt="Logo" class="footer-logo">
+                    <div class="footer-logos">
+                        <img src="assets/logo1.png" alt="EPCG Main Logo" class="footer-church-logo">
+                        <img src="assets/logo.png" alt="Children Ministry Logo" class="footer-ministry-logo">
+                    </div>
                     <h3>Evangelical Presbytarian Church, Ghana</h3>
                     <p>Ashiaman Zone Children Ministry</p>
+                    <p class="footer-subtitle">Children Ministry under Evangelical Presbyterian Church, Ghana</p>
                 </div>
                 <div class="footer-contact">
                     <h4>Contact Us</h4>
-                    <p>Email: contact@epcgashiaman.org</p>
-                    <p>Phone: +233 (0) 24 123 4567</p>
-                    <p>Location: Ashiaman, Greater Accra</p>
+                    <p><i class="fas fa-envelope"></i> contact@epcgashiaman.org</p>
+                    <p><i class="fas fa-phone"></i> +233 (0) 24 123 4567</p>
+                    <p><i class="fas fa-map-marker-alt"></i> Ashiaman, Greater Accra</p>
+                    <a href="mailto:ashiamanzone@gmail.com?subject=Teacher Inquiry" class="btn" style="background: var(--white); color: var(--primary-red); margin-top: 15px; padding: 0.5rem 1rem; border-radius: 8px; text-decoration: none; display: inline-block; font-weight: 600;"><i class="fas fa-envelope"></i> Contact Executives</a>
                 </div>
                 <div class="footer-social">
                     <h4>Follow Us</h4>
                     <div class="social-links">
-                        <a href="#">Facebook</a>
-                        <a href="#">YouTube</a>
+                        <a href="#"><i class="fab fa-facebook"></i> Facebook</a>
+                        <a href="#"><i class="fab fa-youtube"></i> YouTube</a>
                     </div>
                 </div>
             </div>
             <div class="footer-bottom">
                 <p>&copy; 2026 Evangelical Presbytarian Church, Ghana - Ashiaman Zone Children Ministry. All Rights Reserved.</p>
+                <p style="margin-top: 0.5rem;"><a href="admin.html" style="color: #666; text-decoration: none; font-size: 0.8rem;"><i class="fas fa-lock"></i> Admin Access</a></p>
             </div>
         </div>
     </footer>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Learning Resources - EPCG Ashiaman Zone Children Ministry">
+    <title>Learning Resources | EPCG Ashiaman Zone</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="header">
+        <div class="logo-container">
+            <img src="assets/logo1.png" alt="EPCG Main Logo" class="church-logo">
+            <img src="assets/logo.png" alt="Children Ministry Logo" class="ministry-logo">
+        </div>
+        <button class="hamburger-menu" aria-label="Toggle menu" id="hamburger">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </button>
+        <nav class="nav-menu" id="nav-menu">
+            <ul>
+                <li><a href="index.html" class="nav-link"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="learning.html" class="nav-link active"><i class="fas fa-book"></i> Learning Resources</a></li>
+                <li><a href="gallery.html" class="nav-link"><i class="fas fa-images"></i> Gallery</a></li>
+                <li><a href="teachers.html" class="nav-link"><i class="fas fa-chalkboard-teacher"></i> Teachers Portal</a></li>
+                <li><a href="history.html" class="nav-link"><i class="fas fa-landmark"></i> History</a></li>
+                <li><a href="executive.html" class="nav-link"><i class="fas fa-users-cog"></i> Executive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Page Header -->
+    <section class="page-header" style="padding-top: 120px; padding-bottom: 3rem; background: linear-gradient(135deg, var(--primary-blue) 0%, var(--accent-blue) 100%); color: white; text-align: center;">
+        <div class="container">
+            <h1 style="font-family: 'Outfit', sans-serif; font-size: 3rem; margin-bottom: 1rem;">Learning Resources</h1>
+            <p style="font-size: 1.1rem; max-width: 600px; margin: 0 auto; opacity: 0.9;">Curated Biblical materials and teaching guides for effective child ministry.</p>
+        </div>
+    </section>
+
+    <!-- Resources Display -->
+    <section class="section bg-light" style="min-height: 50vh;">
+        <div class="container">
+            <div class="section-badge"><i class="fas fa-cloud-download-alt"></i> Downloads</div>
+            <h2 class="section-title text-center" style="display:block;">Available Materials</h2>
+            
+            <div id="loadingIndicator" style="text-align: center; padding: 4rem 0; color: var(--gray);">
+                <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: var(--primary-blue); margin-bottom: 1rem;"></i>
+                <p>Loading curated resources securely from the cloud...</p>
+            </div>
+
+            <!-- Dynamic Resource Grid -->
+            <div id="resourceGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2rem;">
+                <!-- Populated via Firebase -->
+            </div>
+
+            <div id="noResourcesMsg" style="display: none; text-align: center; padding: 3rem; background: white; border-radius: 12px; border: 1px dashed #ccc; margin-top: 2rem;">
+                <i class="fas fa-folder-open" style="font-size: 3rem; color: #ccc; margin-bottom: 1rem;"></i>
+                <h3 style="color: var(--gray); margin: 0;">No materials available yet.</h3>
+                <p style="color: var(--gray); font-size: 0.9rem;">Check back later when administrators upload new teaching guides.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="footer-logos">
+                        <img src="assets/logo1.png" alt="EPCG Main Logo" class="footer-church-logo">
+                        <img src="assets/logo.png" alt="Children Ministry Logo" class="footer-ministry-logo">
+                    </div>
+                    <h3>Evangelical Presbyterian Church, Ghana</h3>
+                    <p>Ashiaman Zone Children Ministry</p>
+                </div>
+                <div class="footer-contact">
+                    <h4>Contact Us</h4>
+                    <p><i class="fas fa-envelope"></i> contact@epcgashiaman.org</p>
+                    <p><i class="fas fa-phone"></i> +233 (0) 24 123 4567</p>
+                    <p><i class="fas fa-map-marker-alt"></i> Ashiaman, Greater Accra</p>
+                    <a href="mailto:ashiamanzone@gmail.com?subject=Teacher Inquiry" class="btn" style="background: var(--white); color: var(--primary-red); margin-top: 15px; padding: 0.5rem 1rem; border-radius: 8px; text-decoration: none; display: inline-block; font-weight: 600;"><i class="fas fa-envelope"></i> Contact Executives</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Evangelical Presbyterian Church, Ghana - Ashiaman Zone Children Ministry.</p>
+                <p style="margin-top: 0.5rem;"><a href="admin.html" style="color: #666; text-decoration: none; font-size: 0.8rem;"><i class="fas fa-lock"></i> Admin Access</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+
+    <!-- Firebase Front-End Fetching -->
+    <script type="module">
+        import { db } from './firebase.js';
+        import { collection, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const grid = document.getElementById('resourceGrid');
+        const loader = document.getElementById('loadingIndicator');
+        const noData = document.getElementById('noResourcesMsg');
+
+        const q = query(collection(db, 'learning_resources'), orderBy('dateUploaded', 'desc'));
+        
+        onSnapshot(q, (snapshot) => {
+            loader.style.display = 'none';
+            grid.innerHTML = '';
+
+            if (snapshot.empty) {
+                noData.style.display = 'block';
+                return;
+            }
+
+            noData.style.display = 'none';
+
+            snapshot.forEach(docSnap => {
+                const data = docSnap.data();
+                
+                // Get file extension icon style
+                const ext = data.fileName ? data.fileName.split('.').pop().toLowerCase() : '';
+                let iconClass = 'fa-file-alt';
+                let iconColor = 'var(--gray)';
+                
+                if(['pdf'].includes(ext)) { iconClass = 'fa-file-pdf'; iconColor = '#D32F2F'; }
+                else if(['doc', 'docx'].includes(ext)) { iconClass = 'fa-file-word'; iconColor = '#1565C0'; }
+                else if(['ppt', 'pptx'].includes(ext)) { iconClass = 'fa-file-powerpoint'; iconColor = '#E65100'; }
+
+                const card = document.createElement('div');
+                card.style.cssText = `
+                    background: white;
+                    border-radius: 16px;
+                    padding: 2rem;
+                    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+                    transition: transform 0.3s ease, box-shadow 0.3s ease;
+                    display: flex;
+                    flex-direction: column;
+                    border-top: 4px solid var(--primary-blue);
+                `;
+
+                // Add Hover effect purely via JS inline
+                card.addEventListener('mouseenter', () => {
+                    card.style.transform = 'translateY(-5px)';
+                    card.style.boxShadow = '0 12px 25px rgba(0,0,0,0.1)';
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'translateY(0)';
+                    card.style.boxShadow = '0 4px 15px rgba(0,0,0,0.05)';
+                });
+
+                card.innerHTML = `
+                    <div style="font-size: 2.5rem; color: ${iconColor}; margin-bottom: 1rem;">
+                        <i class="fas ${iconClass}"></i>
+                    </div>
+                    <h3 style="font-size: 1.25rem; font-family: 'Outfit', sans-serif; color: var(--dark); margin-bottom: 0.5rem;">${data.title}</h3>
+                    <p style="color: var(--gray); font-size: 0.95rem; line-height: 1.6; margin-bottom: 2rem; flex-grow: 1;">${data.description}</p>
+                    <a href="${data.fileURL}" target="_blank" class="btn btn-primary" style="width: 100%; box-sizing: border-box; text-align: center; text-decoration: none;">
+                        <i class="fas fa-download"></i> Download / View
+                    </a>
+                `;
+
+                grid.appendChild(card);
+            });
+        }, (error) => {
+            console.error("Firebase fetch error:", error);
+            loader.innerHTML = '<p style="color: red;"><i class="fas fa-exclamation-triangle"></i> Failed to securely load resources. Please try again later.</p>';
+        });
+    </script>
+
+</body>
+</html>

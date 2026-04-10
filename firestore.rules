@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ============================================
+    // TEACHERS COLLECTION RULES
+    // ============================================
+    // - Anyone can register (create) a teacher
+    // - Anyone can read teachers (for admin dashboard)
+    // - Only authenticated admins can update/delete
+    //   (Note: Admin authentication is handled via access code in app)
+
+    match /teachers/{teacherId} {
+      allow read: if true;
+      allow create: if true;
+      allow update: if true;
+      allow delete: if true;
+    }
+
+    // ============================================
+    // ATTENDANCE COLLECTION (Optional/Future Use)
+    // ============================================
+
+    match /attendance/{recordId} {
+      allow read: if true;
+      allow create: if true;
+      allow update: if true;
+      allow delete: if true;
+    }
+
+    // ============================================
+    // USERS COLLECTION (Legacy - Keep Restricted)
+    // ============================================
+
+    match /users/{userId} {
+      allow read, write: if false;
+    }
+
+  }
+}

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Teacher Portal - Evangelical Presbyterian Church, Ghana - Ashiaman Zone Children Ministry">
+    <title>Teacher Portal | EPCG Ashiaman Zone</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .teacher-page { padding-top: 80px; background: linear-gradient(135deg, #f8f9fa 0%, #e3f2fd 100%); min-height: 100vh; }
+        .teacher-container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .teacher-header { background: white; border-radius: 20px; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 4px 20px rgba(0,0,0,0.08); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; }
+        .teacher-welcome { display: flex; align-items: center; gap: 1.5rem; }
+        .teacher-avatar { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; }
+        .teacher-info h1 { font-size: 1.75rem; color: var(--text-dark); margin-bottom: 0.25rem; }
+        .teacher-info p { color: var(--text-light); display: flex; align-items: center; gap: 0.5rem; }
+        .teacher-actions { display: flex; gap: 1rem; }
+        .logout-btn { background: var(--primary-red); color: white; border: none; padding: 0.875rem 1.5rem; border-radius: 12px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; transition: all 0.3s ease; }
+        .logout-btn:hover { background: #b71c1c; transform: translateY(-2px); box-shadow: 0 4px 15px rgba(211, 47, 47, 0.3); }
+        .loading-overlay.active { display: flex; }
+        .spinner { 
+            width: 50px; 
+            height: 50px; 
+            border: 4px solid #e0e0e0; 
+            border-top-color: var(--primary-blue); 
+            border-radius: 50%; 
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        .registration-container { max-width: 800px; margin: 0 auto; padding: 2rem; }
+        .registration-card { background: white; border-radius: 20px; padding: 3rem; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+        .registration-header { text-align: center; margin-bottom: 2rem; }
+        .icon-circle { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-red) 0%, #b71c1c 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; margin: 0 auto 1.5rem; }
+        
+        .back-outline-btn { background: white; border: 2px solid var(--primary-blue); color: var(--primary-blue); cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.5rem; border-radius: 12px; font-family: inherit; font-size: 1rem; transition: all 0.3s ease; text-decoration: none; }
+        .back-outline-btn:hover { background: var(--primary-blue); color: white; transform: translateY(-2px); box-shadow: 0 4px 15px rgba(21, 101, 192, 0.2); }
+        .logout-outline-btn { background: white; border: 2px solid var(--primary-red); color: var(--primary-red); cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.5rem; border-radius: 12px; font-family: inherit; font-size: 1rem; transition: all 0.3s ease; text-decoration: none; }
+        .logout-outline-btn:hover { background: var(--primary-red); color: white; transform: translateY(-2px); box-shadow: 0 4px 15px rgba(211, 47, 47, 0.2); }
+    </style>
+</head>
+<body class="teacher-page">
+    
+    <!-- Header Navigation -->
+    <header class="header">
+        <div class="logo-container">
+            <img src="assets/logo1.png" alt="EPCG Main Logo" class="church-logo">
+            <img src="assets/logo.png" alt="Children Ministry Logo" class="ministry-logo">
+        </div>
+        <button class="hamburger-menu" aria-label="Toggle menu" id="hamburger">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </button>
+        <nav class="nav-menu" id="nav-menu">
+            <ul>
+                <li><a href="index.html" class="nav-link"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="learning.html" class="nav-link"><i class="fas fa-book"></i> Learning Resources</a></li>
+                <li><a href="gallery.html" class="nav-link"><i class="fas fa-images"></i> Gallery</a></li>
+                <li><a href="teachers.html" class="nav-link"><i class="fas fa-chalkboard-teacher"></i> Teachers Portal</a></li>
+                <li><a href="history.html" class="nav-link"><i class="fas fa-landmark"></i> History</a></li>
+                <li><a href="executive.html" class="nav-link"><i class="fas fa-users-cog"></i> Executive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="registration-container">
+        <!-- Verification Card -->
+        <div class="registration-card" id="verificationCard">
+            <div class="registration-header">
+                <div class="icon-circle">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h1>Teacher Verification</h1>
+                <p>Enter access key to continue</p>
+            </div>
+            <div style="max-width: 400px; margin: 0 auto; text-align: center;">
+                <input type="text" id="accessKeyInput" placeholder="Enter access key" style="width: 100%; padding: 1rem; border: 2px solid #eee; border-radius: 10px; margin-bottom: 1rem; font-size: 1rem; outline: none; transition: border-color 0.3s; box-sizing: border-box;">
+                <p id="verificationError" style="color: var(--primary-red); margin-bottom: 1rem; display: none; font-weight: 500;"></p>
+                <p id="verificationSuccess" style="color: #2e7d32; margin-bottom: 1rem; display: none; font-weight: 500;">Access granted</p>
+                <button id="verifyBtn" class="logout-btn" style="width: 100%; justify-content: center; background: var(--primary-blue);">
+                    <i class="fas fa-key"></i> Verify
+                </button>
+            </div>
+        </div>
+
+        <!-- Registration Form Card (hidden initially) -->
+        <div class="registration-card" id="formCard" style="display: none; opacity: 0; transition: opacity 0.5s ease;">
+            <div class="registration-header">
+                <h1>Teacher Registration</h1>
+                <p>Please fill the form below to register as a teacher</p>
+            </div>
+            
+            <div style="width: 100%; text-align: center; margin-top: 1rem;">
+                <script type="text/javascript" src="https://form.jotform.com/jsform/260386232380050"></script>
+            </div>
+            
+            <div style="text-align: center; margin-top: 2rem; display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+                <a href="index.html" class="back-outline-btn">
+                    <i class="fas fa-arrow-left"></i> Back to Home
+                </a>
+                <button id="logoutBtn" class="logout-outline-btn">
+                    <i class="fas fa-sign-out-alt"></i> Exit Portal
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const verificationCard = document.getElementById('verificationCard');
+            const formCard = document.getElementById('formCard');
+            const accessKeyInput = document.getElementById('accessKeyInput');
+            const verifyBtn = document.getElementById('verifyBtn');
+            const verificationError = document.getElementById('verificationError');
+            const verificationSuccess = document.getElementById('verificationSuccess');
+            
+            const VALID_KEY = 'ash-zone-319';
+
+            // Outline transition for input
+            accessKeyInput.addEventListener('focus', () => {
+                accessKeyInput.style.borderColor = 'var(--primary-blue)';
+            });
+            accessKeyInput.addEventListener('blur', () => {
+                accessKeyInput.style.borderColor = '#eee';
+            });
+
+            // Check session storage
+            if (sessionStorage.getItem('teacherAccess') === 'true') {
+                verificationCard.style.display = 'none';
+                formCard.style.display = 'block';
+                formCard.style.opacity = '1';
+            }
+
+            verifyBtn.addEventListener('click', () => {
+                const key = accessKeyInput.value.trim();
+                
+                // Hide messages initially
+                verificationError.style.display = 'none';
+                verificationSuccess.style.display = 'none';
+
+                if (!key) {
+                    verificationError.textContent = 'Please enter access key';
+                    verificationError.style.display = 'block';
+                    return;
+                }
+
+                if (key !== VALID_KEY) {
+                    verificationError.textContent = 'Invalid key';
+                    verificationError.style.display = 'block';
+                    return;
+                }
+
+                // Success
+                verificationSuccess.style.display = 'block';
+                sessionStorage.setItem('teacherAccess', 'true');
+                accessKeyInput.value = '';
+
+                // Transition to form
+                setTimeout(() => {
+                    verificationCard.style.display = 'none';
+                    formCard.style.display = 'block';
+                    // Trigger reflow for fade in
+                    void formCard.offsetWidth;
+                    formCard.style.opacity = '1';
+                }, 800);
+            });
+            
+            // Allow enter key submission
+            accessKeyInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    verifyBtn.click();
+                }
+            });
+
+            // Strict Session Control - Clear on exit or refresh
+            window.addEventListener('beforeunload', () => {
+                sessionStorage.removeItem('teacherAccess');
+            });
+
+            // Logout Output
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', () => {
+                    sessionStorage.removeItem('teacherAccess');
+                    formCard.style.opacity = '0';
+                    setTimeout(() => {
+                        formCard.style.display = 'none';
+                        verificationCard.style.display = 'block';
+                        verificationError.textContent = 'Session expired. Please enter access key again';
+                        verificationError.style.display = 'block';
+                        accessKeyInput.value = '';
+                    }, 500);
+                });
+            }
+        });
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>

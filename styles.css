@@ -250,8 +250,8 @@ p {
     left: 0;
     width: 100%;
     height: 100%;
-    background: url('assets/images/hero-bg.png') center/cover no-repeat;
-    opacity: 0.05; /* Very subtle background pattern or image */
+    background: url('assets/images/gallery1.jpeg') center/cover no-repeat;
+    opacity: 0.2; /* Fainted praises picture background */
     z-index: 0;
 }
 
@@ -1719,4 +1719,33 @@ p {
     color: white;
     transform: scale(1.1);
     box-shadow: 2px 2px 15px rgba(37, 211, 102, 0.4);
+}
+
+/* Global Share Float */
+.share-float {
+    position: fixed;
+    bottom: 30px;
+    left: 30px;
+    background: linear-gradient(135deg, var(--primary-blue), var(--accent-blue));
+    color: #FFF;
+    border: none;
+    border-radius: 50px;
+    text-align: center;
+    font-size: 24px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    z-index: 1000;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.share-float:hover {
+    background: linear-gradient(135deg, var(--accent-blue), var(--primary-blue));
+    color: white;
+    transform: translateY(-5px) scale(1.05);
+    box-shadow: 0 8px 25px rgba(21, 101, 192, 0.4);
 }

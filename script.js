@@ -3,11 +3,15 @@
  * Features: Navigation, Access Verification, Gallery Upload, UI Interactions
  */
 
+import { db, storage } from './firebase.js';
+import { collection, addDoc, getDocs, onSnapshot, query, orderBy, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
+
 document.addEventListener('DOMContentLoaded', () => {
     // ============================================
     // GLOBAL VARIABLES & CONFIG
     // ============================================
-    const ACCESS_CODE = 'AshZONE319';
+    const ACCESS_CODE = 'ashzone-admin-319';
     const REDIRECT_URL = 'https://epcg-ashiaman-zone.web.app';
     const GALLERY_STORAGE_KEY = 'epcg_gallery_images';
 
@@ -163,7 +167,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Confirm upload
     if (confirmUpload) {
-        confirmUpload.addEventListener('click', () => {
+        confirmUpload.addEventListener('click', async () => {
             if (!currentFile) return;
 
             const title = imageTitle.value.trim() || 'Untitled';
@@ -173,36 +177,32 @@ document.addEventListener('DOMContentLoaded', () => {
             confirmUpload.classList.add('is-loading');
             confirmUpload.disabled = true;
 
-            // Simulate upload delay
-            setTimeout(() => {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    const imageData = {
-                        id: Date.now(),
-                        src: e.target.result,
-                        title: title,
-                        description: description,
-                        timestamp: new Date().toISOString()
-                    };
+            try {
+                // Upload to Firebase Storage
+                const storageRef = ref(storage, 'gallery_images/' + Date.now() + '_' + currentFile.name);
+                const snapshot = await uploadBytes(storageRef, currentFile);
+                const downloadURL = await getDownloadURL(snapshot.ref);
 
-                    // Save to localStorage
-                    saveGalleryImage(imageData);
+                // Save to Firestore
+                await addDoc(collection(db, 'gallery_images'), {
+                    src: downloadURL,
+                    title: title,
+                    description: description,
+                    fileName: currentFile.name,
+                    timestamp: serverTimestamp()
+                });
 
-                    // Add to gallery grid
-                    addImageToGallery(imageData);
+                resetUpload();
+                showUploadStatus('Image uploaded successfully!', 'success');
 
-                    // Reset and show success
-                    resetUpload();
-                    showUploadStatus('Image uploaded successfully!', 'success');
-                    updateImageCount();
-
-                    // Clear success message after 3 seconds
-                    setTimeout(() => {
-                        uploadStatus.style.display = 'none';
-                    }, 3000);
-                };
-                reader.readAsDataURL(currentFile);
-            }, 1000);
+                setTimeout(() => {
+                    uploadStatus.style.display = 'none';
+                }, 3000);
+            } catch (error) {
+                console.error("Upload failed", error);
+                showUploadStatus('Upload failed. Please try again.', 'error');
+                resetUpload();
+            }
         });
     }
 
@@ -228,25 +228,58 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function saveGalleryImage(imageData) {
-        let images = JSON.parse(localStorage.getItem(GALLERY_STORAGE_KEY) || '[]');
-        images.unshift(imageData);
-        localStorage.setItem(GALLERY_STORAGE_KEY, JSON.stringify(images));
+    function loadGalleryImages() {
+        const q = query(collection(db, 'gallery_images'), orderBy('timestamp', 'desc'));
+        
+        onSnapshot(q, (snapshot) => {
+            // Clear existing dynamic images
+            if (galleryGrid) {
+                const dynamicCards = galleryGrid.querySelectorAll('.gallery-card[data-dynamic="true"]');
+                dynamicCards.forEach(c => c.remove());
+            }
+            
+            const homeGalleryGrid = document.getElementById('homeGalleryGrid');
+            if (homeGalleryGrid) {
+                const dynamicItems = homeGalleryGrid.querySelectorAll('.gallery-item[data-dynamic="true"]');
+                dynamicItems.forEach(i => i.remove());
+            }
+
+            let count = 0;
+            snapshot.forEach(docSnap => {
+                const data = docSnap.data();
+                data.id = docSnap.id;
+                
+                if (galleryGrid) {
+                    addImageToGallery(data, true);
+                }
+
+                if (homeGalleryGrid && count < 8) {
+                    addHomeGalleryItem(homeGalleryGrid, data);
+                    count++;
+                }
+            });
+            updateImageCount();
+        }, (error) => {
+            console.error("Error fetching images: ", error);
+        });
     }
 
-    function loadGalleryImages() {
-        const images = JSON.parse(localStorage.getItem(GALLERY_STORAGE_KEY) || '[]');
-        images.forEach(img => addImageToGallery(img, false));
-        updateImageCount();
+    function addHomeGalleryItem(container, data) {
+        const item = document.createElement('div');
+        item.className = 'gallery-item';
+        item.setAttribute('data-dynamic', 'true');
+        item.innerHTML = `<img src="${data.src}" alt="${escapeHtml(data.title)}" loading="lazy">`;
+        container.insertBefore(item, container.firstChild);
     }
 
     function addImageToGallery(imageData, prepend = true) {
         const card = document.createElement('div');
         card.className = 'gallery-card';
         card.setAttribute('data-id', imageData.id);
+        card.setAttribute('data-dynamic', 'true');
         card.innerHTML = `
             <div class="gallery-image-wrapper">
-                <img src="${imageData.src}" alt="${imageData.title}" loading="lazy">
+                <img src="${imageData.src}" alt="${escapeHtml(imageData.title)}" loading="lazy">
                 <div class="gallery-overlay">
                     <h3>${escapeHtml(imageData.title)}</h3>
                     <p>${escapeHtml(imageData.description)}</p>
@@ -267,6 +300,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function escapeHtml(text) {
+        if (!text) return '';
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
@@ -285,20 +319,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Clear gallery
     if (clearGallery) {
-        clearGallery.addEventListener('click', () => {
+        clearGallery.addEventListener('click', async () => {
             if (confirm('Are you sure you want to clear all uploaded images? Default images will remain.')) {
-                localStorage.removeItem(GALLERY_STORAGE_KEY);
-                
-                // Remove only user-uploaded images (those with data-id starting with number)
-                const cards = galleryGrid.querySelectorAll('.gallery-card');
-                cards.forEach(card => {
-                    const id = card.getAttribute('data-id');
-                    if (!id.startsWith('default-')) {
-                        card.remove();
-                    }
-                });
-                
-                updateImageCount();
+                try {
+                    const snap = await getDocs(collection(db, 'gallery_images'));
+                    snap.forEach(async (docSnap) => {
+                        await deleteDoc(doc(db, 'gallery_images', docSnap.id));
+                    });
+                } catch(e) {
+                    console.error("Error clearing gallery", e);
+                }
             }
         });
     }
@@ -388,15 +418,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-    // ============================================
-    // GLOBAL WHATSAPP FLOAT BUTTON
-    // ============================================
-    const waBtn = document.createElement('a');
-    waBtn.href = "https://chat.whatsapp.com/CL8wttHakAd7QuI1ekD8hy?mode=gi_t";
-    waBtn.target = "_blank";
-    waBtn.className = "whatsapp-float";
-    waBtn.innerHTML = '<i class="fab fa-whatsapp"></i>';
-    waBtn.setAttribute('aria-label', 'Chat with us on WhatsApp');
-    document.body.appendChild(waBtn);
+
 
 }); // End DOMContentLoaded

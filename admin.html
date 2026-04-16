@@ -131,53 +131,39 @@
         #toast.success { border-left-color: #4CAF50; }
         #toast.error { border-left-color: var(--primary-red); }
     </style>
+        <!-- PDF & Excel Export Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        if (sessionStorage.getItem('adminUnlocked') !== 'true') {
+            window.location.href = 'admin-login.html';
+        }
+    </script>
 </head>
 <body>
-    <!-- Access Code Screen -->
-    <div class="access-screen" id="accessScreen">
-        <div class="access-card">
-            <div class="logo-icon" style="margin: 0 auto 1.5rem; background: var(--light-bg); width: 80px; height: 80px; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: var(--primary-blue); font-size: 2rem;">
-                <i class="fas fa-shield-alt"></i>
-            </div>
-            <h2 style="margin-bottom: 0.5rem; color: var(--dark);">Admin Access</h2>
-            <p style="color: var(--gray); margin-bottom: 2rem;">Protected Zone. Enter access code.</p>
-            <form id="accessForm">
-                <input type="password" id="accessCode" class="form-control" placeholder="Enter code" style="width: 100%; box-sizing: border-box; text-align: center; letter-spacing: 2px; margin-bottom: 1rem; padding: 1rem;">
-                <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 1rem; font-size: 1.1rem;">Authenticate</button>
-                <div id="accessError" style="color: var(--primary-red); margin-top: 1rem; display: none; font-size: 0.9rem; font-weight: 500;">
-                    <i class="fas fa-exclamation-circle"></i> Invalid Access Code
-                </div>
-            </form>
-            <a href="index.html" style="display: block; margin-top: 1.5rem; color: var(--gray); text-decoration: none; font-size: 0.9rem;"><i class="fas fa-arrow-left"></i> Return to Site</a>
-        </div>
-    </div>
-
     <!-- Main Dashboard -->
-    <div class="dashboard-wrapper" id="dashboardContent" style="display: none;">
+    <div class="dashboard-wrapper" id="dashboardContent">
         <!-- Sidebar -->
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-header">
-                <!-- Using an icon for fallback, you can replace with your actual logo url -->
-                <div style="width: 60px; height: 60px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--dark); font-size: 24px; margin: 0 auto 1rem;">
-                   <i class="fas fa-church"></i>
+                <!-- Ministry Logo -->
+                <div style="width: 60px; height: 60px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+                   <img src="assets/logo.png" alt="EPCG Children's Ministry - Admin Portal" style="width: 100%; height: 100%; object-fit: contain;">
                 </div>
                 <h2>Admin Portal</h2>
             </div>
-            <nav class="sidebar-nav">
-                <a class="sidebar-link active" data-section="overview">
-                    <i class="fas fa-th-large"></i> Overview
-                </a>
-                <a class="sidebar-link" data-section="teachers">
+                                    <nav class="sidebar-nav">
+                <a class="sidebar-link active" data-section="teachers">
                     <i class="fas fa-chalkboard-teacher"></i> Teachers
                 </a>
                 <a class="sidebar-link" data-section="attendance">
                     <i class="fas fa-clipboard-check"></i> Attendance
                 </a>
-                <a class="sidebar-link" data-section="reports">
-                    <i class="fas fa-chart-bar"></i> Reports
-                </a>
                 <a class="sidebar-link" data-section="learning">
                     <i class="fas fa-book"></i> Learning Mat.
+                </a>
+                <a class="sidebar-link" data-section="gallery">
+                    <i class="fas fa-images"></i> Gallery Upload
                 </a>
                 
                 <div style="margin-top: auto;"></div>
@@ -198,94 +184,86 @@
             <header class="top-header">
                 <div style="display: flex; align-items: center; gap: 1rem;">
                     <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
-                    <h1 id="pageTitle">Overview</h1>
+                    <h1 id="pageTitle">Teachers</h1>
                 </div>
                 <div style="color: var(--gray); font-weight: 500; display: flex; align-items: center; gap: 0.5rem;" id="currentDateDisplay">
                     <!-- Date dynamically injected -->
                 </div>
             </header>
 
-            <!-- Overview Section -->
-            <section id="s-overview" class="section-view active">
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-icon blue"><i class="fas fa-users"></i></div>
-                        <div>
-                            <h3 style="margin: 0; font-size: 2rem;" id="statTotalTeachers">0</h3>
-                            <p style="margin: 0; color: var(--gray); font-size: 0.9rem;">Total Teachers</p>
-                        </div>
-                    </div>
-                    <div class="stat-card red">
-                        <div class="stat-icon red"><i class="fas fa-check-circle"></i></div>
-                        <div>
-                            <h3 style="margin: 0; font-size: 2rem;" id="statAttendanceToday">0</h3>
-                            <p style="margin: 0; color: var(--gray); font-size: 0.9rem;">Present Today</p>
-                        </div>
-                    </div>
-                    <div class="stat-card dark">
-                        <div class="stat-icon dark"><i class="fas fa-book"></i></div>
-                        <div>
-                            <h3 style="margin: 0; font-size: 2rem;" id="statTotalClasses">0</h3>
-                            <p style="margin: 0; color: var(--gray); font-size: 0.9rem;">Classes / Subjects</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="content-card" style="background: linear-gradient(135deg, var(--primary-blue) 0%, var(--accent-blue) 100%); color: white; border-radius: 16px; padding: 2rem;">
-                    <h2 style="margin-top: 0;">Welcome to your Dashboard</h2>
-                    <p style="opacity: 0.9; line-height: 1.6; max-width: 600px;">
-                        Manage your ministry staff smoothly. From here you can add new teachers, track attendance daily, and generate visual reports for administrative oversight.
-                    </p>
-                </div>
-            </section>
-
-            <!-- Teachers Section -->
-            <section id="s-teachers" class="section-view">
-                <div class="content-card">
+                        <!-- Teachers Section -->
+            <section id="s-teachers" class="section-view active">
+                <div class="content-card" style="overflow-x: auto;">
                     <div class="card-header">
                         <h2>Registered Teachers</h2>
                         <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
                             <input type="text" id="teacherSearch" class="form-control" placeholder="Search teachers...">
-                            <button class="btn btn-primary" id="openAddTeacherModal">
-                                <i class="fas fa-plus"></i> New Teacher
+                            <select id="teacherFilter" class="form-control" style="width: auto;">
+                                <option value="all">All Zones</option>
+                                <option value="ashzone">Ashiaman Zone</option>
+                            </select>
+                            <button class="btn btn-outline" id="exportExcelBtn" style="color: #2e7d32; border-color: #2e7d32;">
+                                <i class="fas fa-file-excel"></i> Export to Excel
                             </button>
                         </div>
                     </div>
-                    <div class="table-responsive">
-                        <table id="teachersTable">
+                    <div class="table-responsive" style="overflow-x: auto;">
+                        <table id="teachersTable" style="white-space: nowrap; min-width: 100%; border-collapse: collapse;">
                             <thead>
                                 <tr>
-                                    <th>Name</th>
-                                    <th>Email</th>
-                                    <th>Subject / Class</th>
-                                    <th>Date Added</th>
+                                    <th>First Name</th>
+                                    <th>Last Name</th>
+                                    <th>Email Address</th>
+                                    <th>Phone Number</th>
+                                    <th>Emergency Number</th>
+                                    <th>Home Address</th>
+                                    <th>Educational Qualification</th>
+                                    <th>Teachers Role</th>
+                                    <th>Experience (Yrs)</th>
+                                    <th>Age</th>
+                                    <th>Zone Name</th>
+                                    <th>District Name</th>
+                                    <th>Congregation Name</th>
+                                    <th>Date of Confirmation</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="teachersTbody">
-                                <tr><td colspan="5" style="text-align: center; color: var(--gray); padding: 2rem;"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>
+                                <tr><td colspan="15" style="text-align: center; color: var(--gray); padding: 2rem;"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
             </section>
 
-            <!-- Attendance Section -->
+                                    <!-- Attendance Section -->
             <section id="s-attendance" class="section-view">
                 <div class="content-card">
                     <div class="card-header">
-                        <h2>Mark Attendance</h2>
-                        <div>
-                            <input type="date" id="attendanceDate" class="form-control">
+                        <h2>Attendance Track</h2>
+                        <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                            <input type="date" id="attendanceDate" class="form-control" style="width: 150px;">
+                            <button class="btn btn-primary" id="exportAttPdfBtn" style="background: #d32f2f; padding: 0.5rem 1rem;">
+                                <i class="fas fa-file-pdf"></i> PDF
+                            </button>
+                            <button class="btn btn-primary" id="exportAttExcelBtn" style="background: #2e7d32; padding: 0.5rem 1rem;">
+                                <i class="fas fa-file-excel"></i> Excel
+                            </button>
+                            <button class="btn btn-outline" id="printAttBtn" style="padding: 0.5rem 1rem;">
+                                <i class="fas fa-print"></i> Print
+                            </button>
                         </div>
                     </div>
-                    <div class="table-responsive">
+                    <div style="margin-bottom: 1rem; font-weight: 500; color: var(--primary-blue);">
+                        Total Teachers Displayed: <span id="attTotalDisplay">0</span>
+                    </div>
+                    <div class="table-responsive" id="attendancePrintArea">
                         <table id="attendanceTable">
                             <thead>
                                 <tr>
-                                    <th>Name</th>
-                                    <th>Class</th>
-                                    <th>Present Status</th>
+                                    <th>Teacher Name <button id="sortAttBtn" style="background:none;border:none;cursor:pointer;color:var(--gray);"><i class="fas fa-sort-alpha-down"></i></button></th>
+                                    <th>Congregation Name</th>
+                                    <th class="no-print">Present Status</th>
                                 </tr>
                             </thead>
                             <tbody id="attendanceTbody">
@@ -293,7 +271,7 @@
                             </tbody>
                         </table>
                     </div>
-                    <div style="margin-top: 2rem; text-align: right; border-top: 1px solid #eee; padding-top: 1.5rem;">
+                    <div style="margin-top: 2rem; text-align: right; border-top: 1px solid #eee; padding-top: 1.5rem;" class="no-print">
                         <button class="btn btn-primary" id="saveAttendanceBtn" style="padding: 1rem 2rem;">
                             <i class="fas fa-save"></i> Save Attendance
                         </button>
@@ -301,46 +279,7 @@
                 </div>
             </section>
 
-            <!-- Reports Section -->
-            <section id="s-reports" class="section-view">
-                <div class="content-card">
-                    <div class="card-header">
-                        <h2>Attendance Report</h2>
-                        <div style="display: flex; gap: 0.5rem;">
-                            <input type="date" id="reportDate" class="form-control">
-                            <button class="btn btn-primary" id="generateReportBtn">Generate</button>
-                        </div>
-                    </div>
-                    
-                    <div id="reportResult" style="display: none; animation: fadeIn 0.5s ease;">
-                        <div class="stats-grid" style="margin-bottom: 0; margin-top: 1.5rem;">
-                            <div class="stat-card" style="border-left-color: var(--primary-blue);">
-                                <div><h3 style="margin:0; font-size: 2.5rem; color: var(--primary-blue);" id="reportPresent">0</h3><p style="margin:0; font-weight: 500; color: var(--gray);">Total Present</p></div>
-                            </div>
-                            <div class="stat-card" style="border-left-color: var(--primary-red);">
-                                <div><h3 style="margin:0; font-size: 2.5rem; color: var(--primary-red);" id="reportAbsent">0</h3><p style="margin:0; font-weight: 500; color: var(--gray);">Total Absent</p></div>
-                            </div>
-                        </div>
-                        
-                        <div class="chart-container">
-                            <div class="chart-bar-wrapper">
-                                <div class="chart-bar present" id="barPresent"><span id="lblPresent">0%</span></div>
-                                <div class="chart-label">Present</div>
-                            </div>
-                            <div class="chart-bar-wrapper">
-                                <div class="chart-bar absent" id="barAbsent"><span id="lblAbsent">0%</span></div>
-                                <div class="chart-label">Absent</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="noReportData" style="padding: 3rem 2rem; text-align: center; color: var(--gray); background: var(--light-bg); border-radius: 12px; margin-top: 2rem;">
-                        <i class="fas fa-chart-pie" style="font-size: 3rem; margin-bottom: 1rem; color: #ccc;"></i>
-                        <p style="font-size: 1.1rem; margin: 0;">No attendance data found for the selected date.</p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Learning Section -->
+                                    <!-- Learning Section -->
             <section id="s-learning" class="section-view">
                 <div class="content-card">
                     <div class="card-header">
@@ -353,11 +292,18 @@
                         </div>
                         <div class="form-group">
                             <label>Description</label>
-                            <textarea id="lmDesc" class="form-control" required placeholder="Briefly describe the resource..." rows="4"></textarea>
+                            <textarea id="lmDesc" class="form-control" required placeholder="Briefly describe the resource..." rows="3"></textarea>
                         </div>
                         <div class="form-group">
-                            <label>File Upload (PDF, DOC, etc.)</label>
-                            <input type="file" id="lmFile" class="form-control" required accept=".pdf,.doc,.docx,.ppt,.pptx">
+                            <label>Category</label>
+                            <select id="lmCategory" class="form-control" required>
+                                <option value="general">General Resource</option>
+                                <option value="action_song">Action Song</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>File Upload (PDF, DOC, Video, etc.)</label>
+                            <input type="file" id="lmFile" class="form-control" required accept="*">
                             <div style="margin-top: 10px; display: none;" id="uploadProgressGroup">
                                 <p style="margin: 0; font-size: 0.85rem; color: var(--primary-blue);" id="uploadStatusText">Uploading...</p>
                                 <div style="width: 100%; height: 6px; background: #eee; border-radius: 3px; margin-top: 5px; overflow: hidden;">
@@ -382,18 +328,85 @@
                             <thead>
                                 <tr>
                                     <th>Title</th>
+                                    <th>Category</th>
                                     <th>Date</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="materialsTbody">
-                                <tr><td colspan="3" style="text-align: center; color: var(--gray); padding: 2rem;"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>
+                                <tr><td colspan="4" style="text-align: center; color: var(--gray); padding: 2rem;"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
             </section>
 
+                    <!-- Gallery Upload Section -->
+            <section id="s-gallery" class="section-view">
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2>Upload Gallery Image (Admin Only)</h2>
+                    </div>
+                    <form id="uploadGalleryForm" style="margin-top: 1.5rem; max-width: 600px;">
+                        <div class="form-group">
+                            <label>Image Title</label>
+                            <input type="text" id="galTitle" class="form-control" required placeholder="eg. Children Convention 2026">
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="galDesc" class="form-control" required placeholder="Brief description of the moment..." rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Image File (JPG, PNG, GIF)</label>
+                            <input type="file" id="galFile" class="form-control" required accept="image/*">
+                            <div style="margin-top: 10px; display: none;" id="galProgressGroup">
+                                <p style="margin: 0; font-size: 0.85rem; color: var(--primary-blue);" id="galStatusText">Uploading...</p>
+                                <div style="width: 100%; height: 6px; background: #eee; border-radius: 3px; margin-top: 5px; overflow: hidden;">
+                                    <div id="galProgressBar" style="height: 100%; width: 0%; background: var(--primary-blue); transition: width 0.3s;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-actions" style="margin-top: 2rem;">
+                            <button type="submit" class="btn btn-primary" id="galSubmitBtn" style="width: 100%;">
+                                <i class="fas fa-cloud-upload-alt"></i> Upload to Gallery
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+                    <!-- Gallery Upload Section -->
+            <section id="s-gallery" class="section-view">
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2>Upload Gallery Image (Admin Only)</h2>
+                    </div>
+                    <form id="uploadGalleryForm" style="margin-top: 1.5rem; max-width: 600px;">
+                        <div class="form-group">
+                            <label>Image Title</label>
+                            <input type="text" id="galTitle" class="form-control" required placeholder="eg. Children Convention 2026">
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="galDesc" class="form-control" required placeholder="Brief description of the moment..." rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Image File (JPG, PNG, GIF)</label>
+                            <input type="file" id="galFile" class="form-control" required accept="image/*">
+                            <div style="margin-top: 10px; display: none;" id="galProgressGroup">
+                                <p style="margin: 0; font-size: 0.85rem; color: var(--primary-blue);" id="galStatusText">Uploading...</p>
+                                <div style="width: 100%; height: 6px; background: #eee; border-radius: 3px; margin-top: 5px; overflow: hidden;">
+                                    <div id="galProgressBar" style="height: 100%; width: 0%; background: var(--primary-blue); transition: width 0.3s;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-actions" style="margin-top: 2rem;">
+                            <button type="submit" class="btn btn-primary" id="galSubmitBtn" style="width: 100%;">
+                                <i class="fas fa-cloud-upload-alt"></i> Upload to Gallery
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
         </main>
     </div>
 
@@ -430,58 +443,28 @@
         <span id="toastMsg">Message</span>
     </div>
 
-    <!-- Firebase and Application Logic -->
+        <!-- Firebase and Application Logic -->
     <script type="module">
         import { db, storage } from './firebase.js';
         import { collection, addDoc, getDocs, doc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
         import { ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
 
-        // Global State
-        const ADMIN_CODE = 'ADMIN-ASH-2026';
         let allTeachers = [];
 
-        // DOM Elements for Toast
+        // Toast logic
         const toast = document.getElementById('toast');
         const toastMsg = document.getElementById('toastMsg');
-        
-        // Reusable functions
         window.showToast = function(msg, type = 'success') {
             toastMsg.textContent = msg;
             toast.className = type;
-            toast.innerHTML = `<i class="fas fa-${type === 'success' ? 'check' : 'exclamation'}-circle" style="color: ${type === 'success' ? '#4CAF50' : 'var(--primary-red)'}"></i> <span>${msg}</span>`;
+            toast.innerHTML = <i class="fas fa- + (type === 'success' ? 'check' : 'exclamation') + -circle" style="color:  + (type === 'success' ? '#4CAF50' : 'var(--primary-red)') + "></i> <span> + msg + </span>;
             toast.classList.add('show');
             setTimeout(() => toast.classList.remove('show'), 3000);
         }
 
-        // 1. Access Control
-        const accessScreen = document.getElementById('accessScreen');
-        const dashboardContent = document.getElementById('dashboardContent');
-        const accessForm = document.getElementById('accessForm');
-        
-        if (sessionStorage.getItem('adminUnlocked') === 'true') {
-            accessScreen.style.display = 'none';
-            dashboardContent.style.display = 'flex';
-            initApp();
-        }
-
-        accessForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const code = document.getElementById('accessCode').value.trim();
-            if (code === ADMIN_CODE) {
-                sessionStorage.setItem('adminUnlocked', 'true');
-                accessScreen.style.display = 'none';
-                dashboardContent.style.display = 'flex';
-                initApp();
-                window.showToast("Access Granted");
-            } else {
-                document.getElementById('accessError').style.display = 'block';
-                setTimeout(() => document.getElementById('accessError').style.display = 'none', 3000);
-            }
-        });
-
         document.getElementById('logoutBtn').addEventListener('click', () => {
             sessionStorage.removeItem('adminUnlocked');
-            location.reload();
+            window.location.href = 'admin-login.html';
         });
 
         // Navigation
@@ -499,9 +482,6 @@
                 document.getElementById(targetId).classList.add('active');
                 pageTitle.textContent = link.textContent.trim();
                 
-                // Hide mobile menu on click
-                document.getElementById('sidebar').classList.remove('mobile-open');
-                
                 // Triggers
                 if(targetId === 's-attendance') {
                     renderAttendanceTable(allTeachers);
@@ -509,349 +489,304 @@
             });
         });
 
-        document.getElementById('mobileMenuBtn').addEventListener('click', () => {
-            document.getElementById('sidebar').classList.toggle('mobile-open');
+        // Date Set
+        const dateStr = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        document.getElementById('currentDateDisplay').innerHTML = <i class="far fa-calendar-alt"></i>  + dateStr;
+        const todayISO = new Date().toISOString().split('T')[0];
+        if(document.getElementById('attendanceDate')) document.getElementById('attendanceDate').value = todayISO;
+
+        // Firebase Teacher Load
+        const qTeachers = query(collection(db, 'teachers'), orderBy('dateRegistered', 'desc'));
+        onSnapshot(qTeachers, (snapshot) => {
+            allTeachers = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            renderTeachersTable(allTeachers);
+            renderAttendanceTable(allTeachers);
         });
-
-        // Initialize App
-        function initApp() {
-            const dateStr = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-            document.getElementById('currentDateDisplay').innerHTML = `<i class="far fa-calendar-alt"></i> ${dateStr}`;
-            
-            const todayISO = new Date().toISOString().split('T')[0];
-            document.getElementById('attendanceDate').value = todayISO;
-            document.getElementById('reportDate').value = todayISO;
-
-            loadTeachersFromFirebase();
-            loadMaterialsFromFirebase();
-            
-            document.getElementById('attendanceDate').addEventListener('change', () => {
-                renderAttendanceTable(allTeachers);
-            });
-            document.getElementById('generateReportBtn').addEventListener('click', window.generateReport);
-        }
-
-        // Teachers Logic (Firebase)
-        function loadTeachersFromFirebase() {
-            const q = query(collection(db, 'teachers'), orderBy('dateRegistered', 'desc'));
-            onSnapshot(q, (snapshot) => {
-                allTeachers = snapshot.docs.map(doc => ({
-                    id: doc.id,
-                    ...doc.data()
-                }));
-                renderTeachersTable(allTeachers);
-                renderAttendanceTable(allTeachers);
-                updateOverviewStats();
-            }, (error) => {
-                console.error("Firebase error", error);
-                document.getElementById('teachersTbody').innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--primary-red);">Error loading teachers from Firebase. Make sure rules allow access.</td></tr>`;
-            });
-        }
 
         function renderTeachersTable(data) {
             const tbody = document.getElementById('teachersTbody');
             tbody.innerHTML = '';
             if (data.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 2rem;">No teachers registered yet.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="15" style="text-align: center; padding: 2rem;">No teachers registered yet. Add your first teacher to get started.</td></tr>`;
                 return;
             }
             data.forEach(t => {
                 const tr = document.createElement('tr');
-                let dateStr = t.dateRegistered;
-                if (!dateStr && t.timestamp && t.timestamp.seconds) {
-                    dateStr = new Date(t.timestamp.seconds * 1000).toLocaleDateString();
-                }
                 tr.innerHTML = `
-                    <td><strong>${t.name || t.fullName || '-'}</strong></td>
-                    <td>${t.email || '-'}</td>
-                    <td><span style="background: #e3f2fd; color: var(--primary-blue); padding: 0.35rem 0.75rem; border-radius: 20px; font-size: 0.8rem; font-weight: 500;">${t.subject || t.class || 'General'}</span></td>
-                    <td>${dateStr || '-'}</td>
-                    <td><button class="btn-icon" data-id="${t.id}" title="Delete Teacher"><i class="fas fa-trash"></i></button></td>
+                    <td>`+(t.firstName || '-')+`</td>
+                    <td>`+(t.lastName || '-')+`</td>
+                    <td>`+(t.email || '-')+`</td>
+                    <td>`+(t.phone || '-')+`</td>
+                    <td>`+(t.emergencyPhone || '-')+`</td>
+                    <td>`+(t.address || '-')+`</td>
+                    <td>`+(t.education || '-')+`</td>
+                    <td>`+(t.role || t.class || 'Teacher')+`</td>
+                    <td>`+(t.experience || '-')+`</td>
+                    <td>`+(t.age || '-')+`</td>
+                    <td>`+(t.zone || '-')+`</td>
+                    <td>`+(t.district || '-')+`</td>
+                    <td>`+(t.congregation || '-')+`</td>
+                    <td>`+(t.confirmationDate || '-')+`</td>
+                    <td><button class="btn-icon" data-id="`+t.id+`" title="Delete Teacher"><i class="fas fa-trash"></i></button></td>
                 `;
                 tbody.appendChild(tr);
             });
 
-            // Delete event listeners
             tbody.querySelectorAll('.btn-icon').forEach(btn => {
                 btn.addEventListener('click', async (e) => {
                     if (confirm("Are you sure you want to delete this teacher?")) {
-                        await deleteDoc(doc(db, 'teachers', btn.dataset.id));
+                        await deleteDoc(doc(db, 'teachers', btn.currentTarget.dataset.id));
                         window.showToast('Teacher removed');
                     }
                 });
             });
         }
 
-        // Add Teacher Modal
-        const addTeacherModal = document.getElementById('addTeacherModal');
-        document.getElementById('openAddTeacherModal').addEventListener('click', () => addTeacherModal.classList.add('active'));
-        document.getElementById('closeTeacherModal').addEventListener('click', () => addTeacherModal.classList.remove('active'));
-        document.getElementById('cancelTeacherBtn').addEventListener('click', () => addTeacherModal.classList.remove('active'));
-
-        // global addTeacher function for modularity
-        window.addTeacher = async function(e) {
-            e.preventDefault();
-            
-            // disable button
-            const submitBtn = e.target.querySelector('button[type="submit"]');
-            submitBtn.textContent = 'Saving...';
-            submitBtn.disabled = true;
-
-            const teacherData = {
-                name: document.getElementById('tName').value,
-                email: document.getElementById('tEmail').value,
-                class: document.getElementById('tClass').value,
-                dateRegistered: new Date().toISOString().split('T')[0],
-                timestamp: serverTimestamp(),
-                status: 'active'
-            };
-            
-            try {
-                await addDoc(collection(db, 'teachers'), teacherData);
-                document.getElementById('addTeacherForm').reset();
-                addTeacherModal.classList.remove('active');
-                window.showToast("Teacher added successfully");
-            } catch (err) {
-                console.error(err);
-                window.showToast("Error adding teacher", "error");
-            } finally {
-                submitBtn.textContent = 'Save Teacher';
-                submitBtn.disabled = false;
-            }
-        };
-
-        document.getElementById('addTeacherForm').addEventListener('submit', window.addTeacher);
-
         // Search Teachers
         document.getElementById('teacherSearch').addEventListener('input', (e) => {
             const val = e.target.value.toLowerCase();
             const filtered = allTeachers.filter(t => 
-                (t.name || t.fullName || '').toLowerCase().includes(val) || 
-                (t.email || '').toLowerCase().includes(val) ||
-                (t.subject || t.class || '').toLowerCase().includes(val)
+                (t.firstName || '').toLowerCase().includes(val) || 
+                (t.lastName || '').toLowerCase().includes(val) || 
+                (t.name || '').toLowerCase().includes(val) || 
+                (t.email || '').toLowerCase().includes(val)
             );
             renderTeachersTable(filtered);
         });
 
-        // ==========================================
-        // Attendance Logic (LocalStorage)
-        // ==========================================
-        function getAttendanceData() {
-            return JSON.parse(localStorage.getItem('epcg_attendance_data') || '{}');
+                // Search Teachers
+        document.getElementById('teacherSearch').addEventListener('input', (e) => {
+            const val = e.target.value.toLowerCase();
+            const filtered = allTeachers.filter(t => 
+                (t.firstName || '').toLowerCase().includes(val) || 
+                (t.lastName || '').toLowerCase().includes(val) || 
+                (t.name || '').toLowerCase().includes(val) || 
+                (t.email || '').toLowerCase().includes(val)
+            );
+            renderTeachersTable(filtered);
+        });
+
+        // Export Actions
+        if(document.getElementById('exportExcelBtn')) {
+            document.getElementById('exportExcelBtn').addEventListener('click', () => {
+                const ws = XLSX.utils.table_to_sheet(document.getElementById('teachersTable'));
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "Teachers");
+                XLSX.writeFile(wb, "Teachers_Data.xlsx");
+            });
         }
 
-        function renderAttendanceTable(teachersList) {
+        // Attendance Actions
+        let attendanceAsc = true;
+        document.getElementById('sortAttBtn').addEventListener('click', () => {
+            attendanceAsc = !attendanceAsc;
+            const sorted = [...allTeachers].sort((a,b) => {
+                const nameA = ((a.firstName||"") + " " + (a.lastName||"")).toLowerCase();
+                const nameB = ((b.firstName||"") + " " + (b.lastName||"")).toLowerCase();
+                return attendanceAsc ? nameA.localeCompare(nameB) : nameB.localeCompare(nameA);
+            });
+            renderAttendanceTable(sorted);
+        });
+
+        function getAttendanceData() { return JSON.parse(localStorage.getItem('epcg_attendance_data') || '{}'); }
+
+        function renderAttendanceTable(list) {
             const tbody = document.getElementById('attendanceTbody');
-            const date = document.getElementById('attendanceDate').value;
+            const date = document.getElementById('attendanceDate') ? document.getElementById('attendanceDate').value : todayISO;
             const records = getAttendanceData()[date] || {};
 
-            tbody.innerHTML = '';
-            if (teachersList.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="3" style="text-align: center; padding: 2rem;">No teachers available. Please add teachers first.</td></tr>`;
-                return;
-            }
+            // Sort A-Z strictly on mount usually
+            const sortedList = [...list].sort((a,b) => {
+                const nameA = ((a.firstName||"") + " " + (a.lastName||"") || a.name || "").toLowerCase();
+                const nameB = ((b.firstName||"") + " " + (b.lastName||"") || b.name || "").toLowerCase();
+                return attendanceAsc ? nameA.localeCompare(nameB) : nameB.localeCompare(nameA);
+            });
 
-            teachersList.forEach(t => {
+            document.getElementById('attTotalDisplay').textContent = sortedList.length;
+
+            tbody.innerHTML = '';
+            sortedList.forEach(t => {
                 const tr = document.createElement('tr');
                 const isPresent = records[t.id] === true;
-                tr.innerHTML = `
-                    <td><strong>${t.name || t.fullName || '-'}</strong></td>
-                    <td>${t.subject || t.class || 'N/A'}</td>
-                    <td>
-                        <input type="checkbox" class="toggle-switch att-toggle" data-id="${t.id}" ${isPresent ? 'checked' : ''}>
+                tr.innerHTML = 
+                    <td><strong>+(t.firstName || '')+ +(t.lastName || t.name || '-')+</strong></td>
+                    <td>+(t.congregation || '-')+</td>
+                    <td class="no-print">
+                        <input type="checkbox" class="toggle-switch att-toggle" data-id="+t.id+" +(isPresent ? 'checked' : '')+>
                     </td>
-                `;
+                ;
                 tbody.appendChild(tr);
             });
         }
 
-        window.saveAttendance = function() {
-            const date = document.getElementById('attendanceDate').value;
-            if(!date) return alert("Please select a date first.");
-            
-            const records = getAttendanceData();
-            if(!records[date]) records[date] = {};
-
-            let presentCount = 0;
-            document.querySelectorAll('.att-toggle').forEach(t => {
-                const isChecked = t.checked;
-                records[date][t.dataset.id] = isChecked;
-                if(isChecked) presentCount++;
+        if(document.getElementById('saveAttendanceBtn')) {
+            document.getElementById('saveAttendanceBtn').addEventListener('click', () => {
+                const date = document.getElementById('attendanceDate').value;
+                const records = getAttendanceData();
+                if(!records[date]) records[date] = {};
+                document.querySelectorAll('.att-toggle').forEach(chk => { records[date][chk.dataset.id] = chk.checked; });
+                localStorage.setItem('epcg_attendance_data', JSON.stringify(records));
+                window.showToast("Attendance saved!");
             });
-
-            localStorage.setItem('epcg_attendance_data', JSON.stringify(records));
-            window.showToast(`Attendance saved! (${presentCount} present)`);
-            updateOverviewStats();
-        };
-
-        document.getElementById('saveAttendanceBtn').addEventListener('click', window.saveAttendance);
-
-        // ==========================================
-        // Reports System (LocalStorage)
-        // ==========================================
-        window.generateReport = function() {
-            const date = document.getElementById('reportDate').value;
-            const records = getAttendanceData()[date];
-
-            const summaryDiv = document.getElementById('reportResult');
-            const noDataDiv = document.getElementById('noReportData');
-
-            if (!records || Object.keys(records).length === 0) {
-                summaryDiv.style.display = 'none';
-                noDataDiv.style.display = 'block';
-                return;
-            }
-
-            let present = 0;
-            let absent = 0;
-
-            allTeachers.forEach(t => {
-                if(records[t.id] === true) present++;
-                else absent++;
-            });
-
-            summaryDiv.style.display = 'block';
-            noDataDiv.style.display = 'none';
-
-            document.getElementById('reportPresent').textContent = present;
-            document.getElementById('reportAbsent').textContent = absent;
-
-            const total = present + absent;
-            const pPercent = total > 0 ? (present / total) * 100 : 0;
-            const aPercent = total > 0 ? (absent / total) * 100 : 0;
-
-            // Animate after small delay for effect
-            setTimeout(() => {
-                document.getElementById('barPresent').style.height = `${pPercent}%`;
-                document.getElementById('lblPresent').textContent = `${Math.round(pPercent)}%`;
-                
-                document.getElementById('barAbsent').style.height = `${Math.round(aPercent)}%`;
-                document.getElementById('lblAbsent').textContent = `${Math.round(aPercent)}%`;
-            }, 50);
-        };
-
-        // Update Overview Setup
-        function updateOverviewStats() {
-            document.getElementById('statTotalTeachers').textContent = allTeachers.length;
-            const classes = new Set(allTeachers.map(t => t.class || t.subject).filter(Boolean));
-            document.getElementById('statTotalClasses').textContent = classes.size;
-
-            const today = new Date().toISOString().split('T')[0];
-            const records = getAttendanceData()[today] || {};
-            let presentToday = 0;
-            allTeachers.forEach(t => { if(records[t.id]) presentToday++; });
-            document.getElementById('statAttendanceToday').textContent = presentToday;
         }
-        // ==========================================
-        // Learning Resources System (Firebase Storage)
-        // ==========================================
+
+        document.getElementById('attendanceDate').addEventListener('change', () => renderAttendanceTable(allTeachers));
+
+        if(document.getElementById('exportAttExcelBtn')) {
+            document.getElementById('exportAttExcelBtn').addEventListener('click', () => {
+                const ws = XLSX.utils.table_to_sheet(document.getElementById('attendanceTable'));
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "Attendance");
+                XLSX.writeFile(wb, "Attendance_Report.xlsx");
+            });
+        }
+
+        if(document.getElementById('exportAttPdfBtn')) {
+            document.getElementById('exportAttPdfBtn').addEventListener('click', () => {
+                const element = document.getElementById('attendancePrintArea');
+                html2pdf().from(element).set({
+                    margin: 1,
+                    filename: 'Attendance_Report.pdf',
+                    html2canvas: { scale: 2 },
+                    jsPDF: { orientation: 'portrait' }
+                }).save();
+            });
+        }
+
+        if(document.getElementById('printAttBtn')) {
+            document.getElementById('printAttBtn').addEventListener('click', () => {
+                window.print();
+            });
+        }
+
+        // Learning Materials System
         window.loadMaterialsFromFirebase = function() {
-            const q = query(collection(db, 'learning_resources'), orderBy('dateUploaded', 'desc'));
-            onSnapshot(q, (snapshot) => {
+            const qMat = query(collection(db, 'learning_resources'), orderBy('dateUploaded', 'desc'));
+            onSnapshot(qMat, (snapshot) => {
                 const tbody = document.getElementById('materialsTbody');
                 tbody.innerHTML = '';
-                if(snapshot.empty) {
-                    tbody.innerHTML = `<tr><td colspan="3" style="text-align: center; color: var(--gray); padding: 2rem;">No materials uploaded yet.</td></tr>`;
-                    return;
-                }
-                
                 snapshot.forEach(docSnap => {
                     const data = docSnap.data();
-                    const dateStr = new Date(data.dateUploaded).toLocaleDateString() || 'N/A';
-                    
                     const tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <td style="font-weight: 500;">
-                            <div style="display: flex; flex-direction: column;">
-                                <span>${data.title}</span>
-                                <span style="font-size: 0.8rem; color: var(--gray); font-weight: 400;">${data.description.substring(0,40)}...</span>
-                            </div>
-                        </td>
-                        <td>${dateStr}</td>
+                    tr.innerHTML = 
+                        <td><strong>+data.title+</strong><br><small>+data.description+</small></td>
+                        <td>+(data.category === 'action_song' ? 'Action Song' : 'General')+</td>
+                        <td>+new Date(data.dateUploaded).toLocaleDateString()+</td>
                         <td>
-                            <a href="${data.fileURL}" target="_blank" class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;"><i class="fas fa-eye"></i> View</a>
-                            <button class="btn btn-danger delete-material-btn" data-id="${docSnap.id}" style="padding: 0.4rem 0.8rem; font-size: 0.85rem; background: var(--primary-red); color: white; border: none; cursor: pointer; border-radius: 6px;"><i class="fas fa-trash"></i></button>
+                            <a href="+data.fileURL+" target="_blank" class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;"><i class="fas fa-eye"></i> View</a>
+                            <button class="btn btn-danger delete-mat-btn" data-id="+docSnap.id+" style="padding: 0.4rem 0.8rem;"><i class="fas fa-trash"></i></button>
                         </td>
-                    `;
+                    ;
                     tbody.appendChild(tr);
                 });
-
-                document.querySelectorAll('.delete-material-btn').forEach(btn => {
-                    btn.addEventListener('click', async (e) => {
-                        const id = e.currentTarget.getAttribute('data-id');
-                        if(confirm('Are you sure you want to delete this resource metadata?')) {
-                            await deleteDoc(doc(db, 'learning_resources', id));
-                            window.showToast("Resource removed from database!");
-                        }
-                    });
-                });
+                document.querySelectorAll('.delete-mat-btn').forEach(b => b.addEventListener('click', async (e) => {
+                    await deleteDoc(doc(db, 'learning_resources', e.currentTarget.dataset.id));
+                    window.showToast("Resource removed!");
+                }));
             });
         }
+        if(document.getElementById('materialsTbody')) loadMaterialsFromFirebase();
 
-        document.getElementById('uploadMaterialForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const title = document.getElementById('lmTitle').value.trim();
-            const desc = document.getElementById('lmDesc').value.trim();
-            const fileInput = document.getElementById('lmFile');
-            const submitBtn = document.getElementById('lmSubmitBtn');
-            const progressGroup = document.getElementById('uploadProgressGroup');
-            const progressBar = document.getElementById('uploadProgressBar');
-            const statusText = document.getElementById('uploadStatusText');
+        if(document.getElementById('uploadMaterialForm')){
+            document.getElementById('uploadMaterialForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const fileInput = document.getElementById('lmFile');
+                const file = fileInput.files[0];
+                if(!file) return;
 
-            if (fileInput.files.length === 0) return;
-            const file = fileInput.files[0];
+                document.getElementById('lmSubmitBtn').disabled = true;
+                document.getElementById('uploadProgressGroup').style.display = 'block';
 
-            submitBtn.disabled = true;
-            progressGroup.style.display = 'block';
-
-            try {
-                // 1. Upload to Firebase Storage
                 const storageRef = ref(storage, 'learning_resources/' + Date.now() + '_' + file.name);
                 const uploadTask = uploadBytesResumable(storageRef, file);
 
-                uploadTask.on('state_changed', 
-                    (snapshot) => {
-                        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-                        progressBar.style.width = progress + '%';
-                        statusText.textContent = `Uploading... ${Math.round(progress)}%`;
-                    }, 
-                    (error) => {
-                        console.error("Storage error:", error);
-                        window.showToast("Upload failed", "error");
-                        resetForm();
-                    }, 
+                uploadTask.on('state_changed',
+                    (snap) => {
+                        document.getElementById('uploadProgressBar').style.width = (snap.bytesTransferred / snap.totalBytes) * 100 + '%';
+                    },
+                    (error) => { window.showToast("Upload failed", "error"); },
                     async () => {
-                        statusText.textContent = "Saving metadata...";
-                        // 2. Get URL and Save to Firestore
-                        const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-                        
+                        const url = await getDownloadURL(uploadTask.snapshot.ref);
                         await addDoc(collection(db, 'learning_resources'), {
-                            title: title,
-                            description: desc,
-                            fileURL: downloadURL,
-                            fileName: file.name,
+                            title: document.getElementById('lmTitle').value,
+                            description: document.getElementById('lmDesc').value,
+                            category: document.getElementById('lmCategory').value,
+                            fileURL: url,
                             dateUploaded: new Date().toISOString()
                         });
-
-                        window.showToast("Material uploaded successfully!");
-                        resetForm();
+                        document.getElementById('uploadMaterialForm').reset();
+                        document.getElementById('lmSubmitBtn').disabled = false;
+                        document.getElementById('uploadProgressGroup').style.display = 'none';
+                        window.showToast("Uploaded Resource!");
                     }
                 );
+            });
+        }
 
-            } catch (error) {
-                console.error("Upload error:", error);
-                window.showToast("Failed to upload material", "error");
-                resetForm();
-            }
+        // Gallery Admin System
+        window.loadAdminGallery = function() {
+            const qGal = query(collection(db, 'gallery_images'), orderBy('timestamp', 'desc'));
+            onSnapshot(qGal, (snapshot) => {
+                const tbody = document.getElementById('adminGalleryTbody');
+                if(!tbody) return;
+                tbody.innerHTML = '';
+                snapshot.forEach(docSnap => {
+                    const data = docSnap.data();
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = 
+                        <td><img src="+data.src+" width="80" style="border-radius:8px;"></td>
+                        <td><strong>+data.title+</strong><br><small>+data.description+</small></td>
+                        <td><button class="btn btn-danger delete-gal-btn" data-id="+docSnap.id+" style="padding: 0.4rem 0.8rem;"><i class="fas fa-trash"></i></button></td>
+                    ;
+                    tbody.appendChild(tr);
+                });
+                document.querySelectorAll('.delete-gal-btn').forEach(b => b.addEventListener('click', async (e) => {
+                    await deleteDoc(doc(db, 'gallery_images', e.currentTarget.dataset.id));
+                    window.showToast("Removed from Gallery!");
+                }));
+            });
+        }
+        loadAdminGallery();
 
-            function resetForm() {
-                submitBtn.disabled = false;
-                progressGroup.style.display = 'none';
-                progressBar.style.width = '0%';
-                document.getElementById('uploadMaterialForm').reset();
-            }
-        });
+        if(document.getElementById('uploadGalleryForm')) {
+            document.getElementById('uploadGalleryForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const file = document.getElementById('galFile').files[0];
+                if(!file) return;
 
+                document.getElementById('galSubmitBtn').disabled = true;
+                document.getElementById('galProgressGroup').style.display = 'block';
+
+                const storageRef = ref(storage, 'gallery_images/' + Date.now() + '_' + file.name);
+                const uploadTask = uploadBytesResumable(storageRef, file);
+
+                uploadTask.on('state_changed',
+                    (snap) => {
+                        document.getElementById('galProgressBar').style.width = (snap.bytesTransferred / snap.totalBytes) * 100 + '%';
+                    },
+                    (error) => { window.showToast("Upload failed", "error"); },
+                    async () => {
+                        const url = await getDownloadURL(uploadTask.snapshot.ref);
+                        await addDoc(collection(db, 'gallery_images'), {
+                            title: document.getElementById('galTitle').value,
+                            description: document.getElementById('galDesc').value,
+                            src: url,
+                            timestamp: serverTimestamp()
+                        });
+                        document.getElementById('uploadGalleryForm').reset();
+                        document.getElementById('galSubmitBtn').disabled = false;
+                        document.getElementById('galProgressGroup').style.display = 'none';
+                        window.showToast("Image Uploaded to gallery_images!");
+                    }
+                );
+            });
+        }
     </script>
 </body>
 </html>
+
+
+
+
+
+
